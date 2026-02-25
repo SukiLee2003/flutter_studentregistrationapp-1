@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'add_product_page.dart';
+import 'edit_product_page.dart';
 
 void main() => runApp(const MyApp());
 
@@ -84,6 +85,75 @@ class _UsersListState extends State<UsersList> {
     });
   }
 
+
+
+
+ ////////////////////////////////////////////////////////////
+  // ✅ DELETE
+  ////////////////////////////////////////////////////////////
+
+  Future<void> deleteusers(int id) async {
+    try {
+      final response = await http.get(
+        Uri.parse("${baseUrl}delete_product.php?id=$id"),
+      );
+
+      final data = json.decode(response.body);
+
+      if (data["success"] == true) {
+        fetchusers();
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("ลบสินค้าเรียบร้อย")),
+        );
+      }
+    } catch (e) {
+      debugPrint("Delete Error: $e");
+    }
+  }
+
+  ////////////////////////////////////////////////////////////
+  // ✅ CONFIRM DELETE
+  ////////////////////////////////////////////////////////////
+
+  void confirmDelete(dynamic users) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text("ยืนยันการลบ"),
+        content: Text("ต้องการลบ ${users['name']} ?"),
+        actions: [
+          TextButton(
+            child: const Text("ยกเลิก"),
+            onPressed: () => Navigator.pop(context),
+          ),
+          TextButton(
+            child: const Text("ลบ"),
+            onPressed: () {
+              Navigator.pop(context);
+              deleteusers(int.parse(users['id'].toString()));
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  ////////////////////////////////////////////////////////////
+  // ✅ OPEN EDIT PAGE
+  ////////////////////////////////////////////////////////////
+
+  void openEdit(dynamic users) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EditProductPage(product: users),
+      ),
+    ).then((value) => fetchusers());
+  }
+
+
+
   ////////////////////////////////////////////////////////////
   // ✅ UI
   ////////////////////////////////////////////////////////////
@@ -91,7 +161,7 @@ class _UsersListState extends State<UsersList> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('users List')),
+      appBar: AppBar(title: const Text('Users List')),
 
       body: Column(
         children: [
@@ -120,6 +190,7 @@ class _UsersListState extends State<UsersList> {
             child: filteredusers.isEmpty
                 ? const Center(child: CircularProgressIndicator())
                 : ListView.builder(
+                  padding: const EdgeInsets.only(bottom: 80), // ✅ สำคัญมาก
                     itemCount: filteredusers.length,
                     itemBuilder: (context, index) {
                       final users = filteredusers[index];
@@ -158,19 +229,47 @@ class _UsersListState extends State<UsersList> {
                           //////////////////////////////////////////////////
                           // 📝 email
                           //////////////////////////////////////////////////
-
-                          subtitle: Text(
-                            users['email'] ?? 'No email',
+                                                                  
+                         
+                          //////////////////////////////////////////////////
+                          ///Faculty
+                          //////////////////////////////////////////////////
+                          subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                          Text("${users['phone'] ?? ''}"),
+                         Text(users['email'] ?? ''),
+                         Text("${users['faculty'] ?? ''}"),
+                         ],
                           ),
+
 
                           //////////////////////////////////////////////////
                           // 💰 phone
                           //////////////////////////////////////////////////
 
-                          trailing: Text(
-                            users['phone'] ?? 'No phone',
+                          trailing: PopupMenuButton<String>(
+                            onSelected: (value) {
+                              if (value == 'edit') {
+                                openEdit(users);
+                              } else if (value == 'delete') {
+                                confirmDelete(users);
+                              }
+                            },
+                            itemBuilder: (_) => const [
+                              PopupMenuItem(
+                                value: 'edit',
+                                child: Text('แก้ไข'),
+                              ),
+                              PopupMenuItem(
+                                value: 'delete',
+                                child: Text('ลบ'),
+                              ),
+                            ],
                           ),
 
+
+                          
                           //////////////////////////////////////////////////
                           // 👉 DETAIL PAGE
                           //////////////////////////////////////////////////
@@ -181,6 +280,7 @@ class _UsersListState extends State<UsersList> {
                               MaterialPageRoute(
                                 builder: (_) =>
                                     usersDetail(users: users),
+                                    
                               ),
                             );
                           },
@@ -203,7 +303,7 @@ class _UsersListState extends State<UsersList> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => const AddusersPage(),
+              builder: (_) => const AddProductPage(),
             ),
           ).then((value) {
             fetchusers(); // ✅ รีโหลดหลังเพิ่มสินค้า

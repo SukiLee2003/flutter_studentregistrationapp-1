@@ -5,14 +5,14 @@ import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 
-class AddusersPage extends StatefulWidget {
-  const AddusersPage({super.key});
+class AddProductPage extends StatefulWidget {
+  const AddProductPage({super.key});
 
   @override
-  State<AddusersPage> createState() => _AddusersPageState();
+  State<AddProductPage> createState() => _AddProductPageState();
 }
 
-class _AddusersPageState extends State<AddusersPage> {
+class _AddProductPageState extends State<AddProductPage> {
 
   ////////////////////////////////////////////////////////////
   // ✅ Controllers
@@ -21,6 +21,7 @@ class _AddusersPageState extends State<AddusersPage> {
   final TextEditingController nameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController phoneController = TextEditingController();
+  final TextEditingController facultyController = TextEditingController();
 
   ////////////////////////////////////////////////////////////
   // ✅ Image (ใช้ XFile รองรับ Web)
@@ -43,10 +44,10 @@ class _AddusersPageState extends State<AddusersPage> {
   }
 
   ////////////////////////////////////////////////////////////
-  // ✅ Save users + Upload Image
+  // ✅ Save Product + Upload Image
   ////////////////////////////////////////////////////////////
 
-  Future<void> saveusers() async {
+  Future<void> saveProduct() async {
 
     if (selectedImage == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -68,6 +69,7 @@ class _AddusersPageState extends State<AddusersPage> {
     request.fields['name'] = nameController.text;
     request.fields['email'] = emailController.text;
     request.fields['phone'] = phoneController.text;
+    request.fields['faculty'] = facultyController.text;
 
     ////////////////////////////////////////////////////////////
     // ✅ Upload Image (แยก Web / Mobile)
@@ -107,7 +109,7 @@ class _AddusersPageState extends State<AddusersPage> {
     if (data["success"] == true) {
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("เพิ่มชื่อนักเรียนเรียบร้อย")),
+        const SnackBar(content: Text("เพิ่ม users เรียบร้อย")),
       );
 
       Navigator.pop(context, true);
@@ -127,7 +129,7 @@ class _AddusersPageState extends State<AddusersPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("เพิ่มรายชื่อนักเรียน")),
+      appBar: AppBar(title: const Text("เพิ่ม users")),
 
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -173,7 +175,7 @@ class _AddusersPageState extends State<AddusersPage> {
               TextField(
                 controller: nameController,
                 decoration: const InputDecoration(
-                  labelText: "ชื่อนักเรียน",
+                  labelText: "ชื่อ users",
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -181,12 +183,12 @@ class _AddusersPageState extends State<AddusersPage> {
               const SizedBox(height: 15),
 
               ////////////////////////////////////////////////////////////
-              // 💰 emsil
+              // 💰 Price
               ////////////////////////////////////////////////////////////
 
               TextField(
                 controller: emailController,
-                maxLines: 3,
+                keyboardType: TextInputType.number,
                 decoration: const InputDecoration(
                   labelText: "อีเมล",
                   border: OutlineInputBorder(),
@@ -196,12 +198,12 @@ class _AddusersPageState extends State<AddusersPage> {
               const SizedBox(height: 15),
 
               ////////////////////////////////////////////////////////////
-              // 📝 phone
+              // 📝 Description
               ////////////////////////////////////////////////////////////
 
               TextField(
                 controller: phoneController,
-                keyboardType: TextInputType.number,
+                maxLines: 3,
                 decoration: const InputDecoration(
                   labelText: "เบอร์โทร",
                   border: OutlineInputBorder(),
@@ -210,6 +212,18 @@ class _AddusersPageState extends State<AddusersPage> {
 
               const SizedBox(height: 20),
 
+
+              ////////////////////////////////////////////////////////////
+              ///Faculty
+              ////////////////////////////////////////////////////////////
+              TextField(
+              controller: facultyController,
+              decoration: const InputDecoration(
+              labelText: "คณะ",
+              border: OutlineInputBorder(),
+              ),
+              ),
+
               ////////////////////////////////////////////////////////////
               // ✅ Button
               ////////////////////////////////////////////////////////////
@@ -217,8 +231,8 @@ class _AddusersPageState extends State<AddusersPage> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: saveusers,
-                  child: const Text("บันทึกรายชื่อ"),
+                  onPressed: saveProduct,
+                  child: const Text("บันทึก users"),
                 ),
               ),
             ],
